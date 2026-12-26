@@ -330,11 +330,11 @@ public class JClass implements IAccessFlags, ISaltable<ClassSalt>, IHierarchical
     }
 
     public Optional<JMethod> findMethod(String name, String desc) {
-        return findMethod(name, desc, _ -> true);
+        return findMethod(name, desc, ignored -> true);
     }
 
     public Optional<JField> findField(String name, String desc) {
-        return findField(name, desc, _ -> true);
+        return findField(name, desc, ignored -> true);
     }
 
     public Optional<JMethod> findMethod(String name, String desc, Predicate<JMethod> predicate) {

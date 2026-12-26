@@ -19,7 +19,7 @@ public class GlobalPropertyContainer {
     }
 
     public <T> T add(T obj, Property... properties) {
-        this.properties.computeIfAbsent(obj, _ -> new PropertyContainer()).add(properties);
+        this.properties.computeIfAbsent(obj, ignored -> new PropertyContainer()).add(properties);
         return obj;
     }
 

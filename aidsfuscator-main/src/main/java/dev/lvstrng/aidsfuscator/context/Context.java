@@ -168,7 +168,7 @@ public class Context {
     public static String readWorkspaceString(String item) {
         try {
             return Files.readString(getFromWorkspace(item).toPath());
-        } catch (IOException _) {
+        } catch (IOException ignored) {
             var e = new MissingWorkspaceItemException(item);
             Logger.error(e.getMessage());
             throw e;

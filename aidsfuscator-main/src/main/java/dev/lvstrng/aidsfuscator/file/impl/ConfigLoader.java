@@ -70,9 +70,9 @@ public class ConfigLoader implements Loader {
                     continue;
 
                 switch (setting.value()) {
-                    case Boolean _ -> ((Setting<Boolean>) setting).setValue(settingObj.getAsBoolean());
-                    case String _ -> ((Setting<String>) setting).setValue(settingObj.getAsString());
-                    case Integer _ -> ((Setting<Integer>) setting).setValue(settingObj.getAsInt());
+                    case Boolean ignored -> ((Setting<Boolean>) setting).setValue(settingObj.getAsBoolean());
+                    case String ignored -> ((Setting<String>) setting).setValue(settingObj.getAsString());
+                    case Integer ignored -> ((Setting<Integer>) setting).setValue(settingObj.getAsInt());
                     default -> {}
                 }
             }

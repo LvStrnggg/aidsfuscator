@@ -68,7 +68,7 @@ public class LibraryLoader {
                             parseJar(e.toFile());
                             count.getAndIncrement();
                         });
-            } catch (IOException _) {}
+            } catch (IOException ignored) {}
 
             Logger.info("Loaded %s `.jmod` files from classpath", count.get());
             return;
@@ -99,16 +99,16 @@ public class LibraryLoader {
                     var node = new JClass(ClassUtils.readAsDependency(in));
                     node.setLibrary();
                     context.addLibrary(node);
-                } catch (IOException _) {}
+                } catch (IOException ignored) {}
             });
-        } catch (IOException _) {}
+        } catch (IOException ignored) {}
     }
 
     public void parseJar(File path) {
         try (var zip = new ZipFile(path)) {
             for (var entry : Collections.list(zip.entries()))
                 handleEntry(zip, entry);
-        } catch (IOException _) {}
+        } catch (IOException ignored) {}
     }
 
     private void handleEntry(ZipFile zip, ZipEntry entry) {
@@ -123,7 +123,7 @@ public class LibraryLoader {
                 case String s when s.endsWith(".jar") -> parseJar(in.readAllBytes());
                 default -> {}
             }
-        } catch (IOException _) {}
+        } catch (IOException ignored) {}
     }
 
     public void parseJar(byte[] jarBytes) {
@@ -133,7 +133,7 @@ public class LibraryLoader {
                 handleEntry(zis, entry);
                 zis.closeEntry();
             }
-        } catch (IOException _) {}
+        } catch (IOException ignored) {}
     }
 
     private void handleEntry(ZipInputStream zis, ZipEntry entry) {
@@ -145,7 +145,7 @@ public class LibraryLoader {
             var clazz = new JClass(ClassUtils.readAsDependency(zis));
             clazz.setLibrary();
             context.addLibrary(clazz);
-        } catch (IOException _) {}
+        } catch (IOException ignored) {}
     }
 
     private FileSystem getJRTFS() throws IOException {

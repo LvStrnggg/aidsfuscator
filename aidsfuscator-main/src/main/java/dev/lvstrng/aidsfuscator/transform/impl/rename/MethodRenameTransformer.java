@@ -75,6 +75,12 @@ public class MethodRenameTransformer extends Transformer {
         if(root.owner().isLibMethod(root))
             return false;
 
+        if(root.owner().core().recordComponents != null
+                && root.owner().core().recordComponents.stream()
+                .anyMatch(component -> component.name.equals(root.name())
+                        && ("()" + component.descriptor).equals(root.desc())))
+            return false;
+
         for(var clazz : scope) {
             if(Exclusions.RENAME_METHOD.excluded(clazz))
                 return false;

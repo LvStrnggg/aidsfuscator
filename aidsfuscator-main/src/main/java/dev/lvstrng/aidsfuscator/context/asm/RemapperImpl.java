@@ -36,4 +36,9 @@ public class RemapperImpl extends Remapper {
 
         return super.mapFieldName(owner, name, descriptor);
     }
+
+    @Override
+    public String mapRecordComponentName(String owner, String name, String descriptor) {
+        return mapFieldName(owner, name, descriptor);
+    }
 }

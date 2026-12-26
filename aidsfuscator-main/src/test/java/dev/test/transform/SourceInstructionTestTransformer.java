@@ -75,7 +75,7 @@ public class SourceInstructionTestTransformer extends Transformer {
             }
 
             return map;
-        } catch (AnalyzerException _) {
+        } catch (AnalyzerException ignored) {
             return null;
         }
     }

@@ -40,12 +40,12 @@ public class UnusedLocalVariableCleanTransformer implements IOptimizationPass {
         for(var insn : method.insns()) {
             if(ASMUtils.isVarLoad(insn)) {
                 var loc = (VarInsnNode) insn;
-                loadsForSlot.compute(loc.var, (_, v) -> (v == null) ? 1 : v + 1);
+                loadsForSlot.compute(loc.var, (ignored, v) -> (v == null) ? 1 : v + 1);
             } else if(ASMUtils.isVarStore(insn)) {
                 var loc = (VarInsnNode) insn;
-                storesForSlot.compute(loc.var, (_, v) -> (v == null) ? 1 : v + 1);
+                storesForSlot.compute(loc.var, (ignored, v) -> (v == null) ? 1 : v + 1);
             } else if(insn instanceof IincInsnNode iinc) {
-                storesForSlot.compute(iinc.var, (_, v) -> (v == null) ? 1 : v + 1);
+                storesForSlot.compute(iinc.var, (ignored, v) -> (v == null) ? 1 : v + 1);
             }
         }
 
@@ -115,7 +115,7 @@ public class UnusedLocalVariableCleanTransformer implements IOptimizationPass {
             }
 
             return map;
-        } catch (AnalyzerException _) {
+        } catch (AnalyzerException ignored) {
             return null;
         }
     }
