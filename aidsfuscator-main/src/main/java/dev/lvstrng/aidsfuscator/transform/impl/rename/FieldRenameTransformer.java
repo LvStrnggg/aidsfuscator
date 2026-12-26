@@ -136,6 +136,13 @@ public class FieldRenameTransformer extends Transformer {
         if(field.owner().isLibField(field))
             return true;
 
+        if(preserveRecordNames.value() && field.owner().core().recordComponents != null) {
+            for(var component : field.owner().core().recordComponents) {
+                if(component.name.equals(field.name()) && component.descriptor.equals(field.desc()))
+                    return true;
+            }
+        }
+
         for(var member : impactedClass) {
             var opt = member.findField(field.name(), field.desc());
             if(opt.isPresent())

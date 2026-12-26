@@ -8,12 +8,18 @@ import dev.lvstrng.aidsfuscator.utils.InsnBuilder;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LineNumberNode;
+import org.objectweb.asm.tree.InsnNode;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -24,13 +30,14 @@ import static org.objectweb.asm.Opcodes.*;
 public class BasicHashIntegrityClass implements IHashIntegrityClass {
     private static final int DIGEST_LEN = 32;
     private static final int ENTRY_LEN = DIGEST_LEN + Integer.BYTES;
-    private static MessageDigest hasher;
+    private static final int SIGNATURE_LEN = 256;
 
     private final Context context;
     private JClass clazz;
     private JMethod retrieverMethod, hashMethod;
     private JField mapField, keyField, valueField;
     private final String hashFileName;
+    private KeyPair signingKey;
     private final Map<JClass, byte[]> classHashes = new HashMap<>();
     private final Map<JClass, Integer> hashValues = new HashMap<>();
     private final Map<JClass, Integer> parameterValues = new HashMap<>();
@@ -42,6 +49,13 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
 
     @Override
     public void init() {
+        try {
+            var generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(SIGNATURE_LEN * 8);
+            signingKey = generator.generateKeyPair();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Cannot initialize integrity signing", e);
+        }
         this.clazz = context.createClass("java/lang/Object", ACC_PUBLIC);
         this.mapField = clazz.createField(ACC_STATIC, context.dictionary().newFieldName(clazz, "Ljava/util/Map;"), "Ljava/util/Map;");
         this.keyField = clazz.createField(ACC_PRIVATE, context.dictionary().newFieldName(clazz, "Ljava/nio/ByteBuffer;"), "Ljava/nio/ByteBuffer;");
@@ -62,9 +76,15 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
         var hashBytesVar = method.allocVar();
         var keyBytesVar = method.allocVar();
         var hashBufVar = method.allocVar();
+        var signatureVar = method.allocVar();
+        var verifierVar = method.allocVar();
 
         var ln0 = new LabelNode();
         var loopLabel = new LabelNode();
+        var resourceExists = new LabelNode();
+        var invalidLength = new LabelNode();
+        var validLength = new LabelNode();
+        var end = new LabelNode();
         var list = new InsnBuilder()
                 .label()
                 .type(NEW, "java/util/HashMap")
@@ -78,14 +98,90 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
                 .method(INVOKEVIRTUAL, "java/lang/Class", "getResourceAsStream", "(Ljava/lang/String;)Ljava/io/InputStream;")
                 ._var(ASTORE, hashFileVar)
 
-                .label()
+                ._var(ALOAD, hashFileVar)
+                .jump(IFNONNULL, resourceExists)
+                .type(NEW, "java/lang/SecurityException")
+                .dup()
+                ._const("Missing integrity table")
+                .method(INVOKESPECIAL, "java/lang/SecurityException", "<init>", "(Ljava/lang/String;)V")
+                .add(new InsnNode(ATHROW))
+
+                .label(resourceExists)
                 ._var(ALOAD, hashFileVar)
                 .method(INVOKEVIRTUAL, "java/io/InputStream", "readAllBytes", "()[B")
                 ._var(ASTORE, bytesVar)
 
+                ._var(ALOAD, hashFileVar)
+                .method(INVOKEVIRTUAL, "java/io/InputStream", "close", "()V")
+
+                ._var(ALOAD, bytesVar)
+                .arraylength()
+                ._int(SIGNATURE_LEN)
+                .jump(IF_ICMPLT, invalidLength)
+                ._var(ALOAD, bytesVar)
+                .arraylength()
+                ._int(SIGNATURE_LEN)
+                .isub()
+                ._int(ENTRY_LEN)
+                .add(new InsnNode(IREM))
+                .jump(IFEQ, validLength)
+                .label(invalidLength)
+                .type(NEW, "java/lang/SecurityException")
+                .dup()
+                ._const("Malformed integrity table")
+                .method(INVOKESPECIAL, "java/lang/SecurityException", "<init>", "(Ljava/lang/String;)V")
+                .add(new InsnNode(ATHROW))
+                .label(validLength)
+
+                ._var(ALOAD, bytesVar)
+                ._int(0)
+                ._int(SIGNATURE_LEN)
+                .method(INVOKESTATIC, "java/util/Arrays", "copyOfRange", "([BII)[B")
+                ._var(ASTORE, signatureVar)
+                ._var(ALOAD, bytesVar)
+                ._int(SIGNATURE_LEN)
+                ._var(ALOAD, bytesVar)
+                .arraylength()
+                .method(INVOKESTATIC, "java/util/Arrays", "copyOfRange", "([BII)[B")
+                ._var(ASTORE, bytesVar)
+
+                ._const("SHA256withRSA")
+                .method(INVOKESTATIC, "java/security/Signature", "getInstance", "(Ljava/lang/String;)Ljava/security/Signature;")
+                ._var(ASTORE, verifierVar)
+                ._var(ALOAD, verifierVar)
+                ._const("RSA")
+                .method(INVOKESTATIC, "java/security/KeyFactory", "getInstance", "(Ljava/lang/String;)Ljava/security/KeyFactory;")
+                .type(NEW, "java/security/spec/X509EncodedKeySpec")
+                .dup()
+                .method(INVOKESTATIC, "java/util/Base64", "getDecoder", "()Ljava/util/Base64$Decoder;")
+                ._const(Base64.getEncoder().encodeToString(signingKey.getPublic().getEncoded()))
+                .method(INVOKEVIRTUAL, "java/util/Base64$Decoder", "decode", "(Ljava/lang/String;)[B")
+                .method(INVOKESPECIAL, "java/security/spec/X509EncodedKeySpec", "<init>", "([B)V")
+                .method(INVOKEVIRTUAL, "java/security/KeyFactory", "generatePublic", "(Ljava/security/spec/KeySpec;)Ljava/security/PublicKey;")
+                .method(INVOKEVIRTUAL, "java/security/Signature", "initVerify", "(Ljava/security/PublicKey;)V")
+                ._var(ALOAD, verifierVar)
+                ._var(ALOAD, bytesVar)
+                .method(INVOKEVIRTUAL, "java/security/Signature", "update", "([B)V")
+                ._var(ALOAD, verifierVar)
+                ._var(ALOAD, signatureVar)
+                .method(INVOKEVIRTUAL, "java/security/Signature", "verify", "([B)Z");
+
+        var authenticated = new LabelNode();
+        list.jump(IFNE, authenticated)
+                .type(NEW, "java/lang/SecurityException")
+                .dup()
+                ._const("Invalid integrity signature")
+                .method(INVOKESPECIAL, "java/lang/SecurityException", "<init>", "(Ljava/lang/String;)V")
+                .add(new InsnNode(ATHROW))
+                .label(authenticated)
+
                 .label()
                 ._int(0)
                 ._var(ISTORE, iVar)
+
+                ._var(ALOAD, bytesVar)
+                .arraylength()
+                .jump(IFEQ, end)
 
                 .label(loopLabel)
                 .add(new LineNumberNode(69, loopLabel))
@@ -163,7 +259,7 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
                 .arraylength()
                 .jump(IF_ICMPLT, loopLabel)
 
-                .label()
+                .label(end)
                 ._return()
                 ;
 
@@ -325,7 +421,7 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
 
     @Override
     public void addResource() throws IOException {
-        if (hashValues.isEmpty())
+        if (signingKey == null)
             return;
 
         var content = new ByteArrayOutputStream();
@@ -343,17 +439,24 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
         }
 
         content.close();
-        context.resourceHandler().add(hashFileName, content.toByteArray());
+        try {
+            var signer = Signature.getInstance("SHA256withRSA");
+            signer.initSign(signingKey.getPrivate());
+            signer.update(content.toByteArray());
+            var signed = new ByteArrayOutputStream();
+            signed.write(signer.sign());
+            content.writeTo(signed);
+            context.resourceHandler().add(hashFileName, signed.toByteArray());
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Cannot sign integrity table", e);
+        }
     }
 
     public static byte[] hash(byte[] byArray) {
         try {
-            if (hasher == null) {
-                hasher = MessageDigest.getInstance("SHA-256");
-            }
-            return hasher.digest(byArray);
-        } catch (NoSuchAlgorithmException _) {
-            return null;
+            return MessageDigest.getInstance("SHA-256").digest(byArray);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
         }
     }
 
