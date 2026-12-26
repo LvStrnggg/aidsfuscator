@@ -31,6 +31,9 @@ public class ConfigWriter implements Writer {
         configObject.add("out", new JsonPrimitive(context.out()));
         configObject.add("libs", new JsonPrimitive(context.libs()));
         configObject.add("dictionary", new JsonPrimitive(context.dictionaryString()));
+        if (context.targetJavaVersion() != null)
+            configObject.addProperty("targetJavaVersion", context.targetJavaVersion());
+        configObject.addProperty("preserveInputVersion", context.preserveInputVersion());
         configObject.add("computeFrames", new JsonPrimitive(context.doesComputeFrames()));
         configObject.add("watermark", new JsonPrimitive(context.watermark()));
         configObject.add("aggressiveOverload", new JsonPrimitive(context.aggressiveOverload()));

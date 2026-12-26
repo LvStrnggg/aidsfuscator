@@ -23,7 +23,7 @@ public class ClassInitOrderClassGen implements Opcodes {
         var _node = new ClassNode();
         _node.name = context.dictionary().newClassName();
         _node.access = ACC_PUBLIC;
-        _node.version = 61;
+        _node.version = context.version();
         _node.superName = "java/lang/Object";
 
         var clazz = new JClass(_node);

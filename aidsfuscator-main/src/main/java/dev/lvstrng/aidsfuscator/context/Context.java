@@ -42,6 +42,8 @@ public class Context {
     private final Map<String, JClass> classes, artificials, libraries, excluded;
     private int writerFlags;
     private int version;
+    private Integer targetJavaVersion;
+    private boolean preserveInputVersion = true;
     private boolean computeFrames, aggressiveOverload;
     private String dictionaryString;
     private String watermark;
@@ -277,6 +279,41 @@ public class Context {
 
     public boolean doesComputeFrames() {
         return computeFrames;
+    }
+
+    public Integer targetJavaVersion() {
+        return targetJavaVersion;
+    }
+
+    public boolean preserveInputVersion() {
+        return preserveInputVersion;
+    }
+
+    public void configureVersions(Integer target, boolean preserve) {
+        if (target != null && (target < 17 || target > 25))
+            throw new IllegalArgumentException("targetJavaVersion must be between 17 and 25");
+        if (!preserve && target == null)
+            throw new IllegalArgumentException("preserveInputVersion=false requires targetJavaVersion");
+        targetJavaVersion = target;
+        preserveInputVersion = preserve;
+    }
+
+    public void applyInputVersion(JClass clazz) {
+        int major = clazz.version() & 0xffff;
+        if (targetJavaVersion == null) {
+            version = Math.max(version, major);
+            return;
+        }
+
+        int targetMajor = targetJavaVersion + 44;
+        if (major > targetMajor)
+            throw new IllegalArgumentException(clazz.name() + " requires Java " + (major - 44)
+                    + ". Recompile for Java " + targetJavaVersion + " or raise targetJavaVersion.");
+        if ((clazz.version() >>> 16) == 0xffff && major != targetMajor)
+            throw new IllegalArgumentException(clazz.name() + " uses preview features of Java " + (major - 44));
+        if (!preserveInputVersion && major < targetMajor)
+            clazz.core().version = targetMajor;
+        version = targetMajor;
     }
 
     public int version() {
