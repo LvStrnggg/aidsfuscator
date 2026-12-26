@@ -3,6 +3,8 @@
   "out": "out.jar",
   "libs": "libs/",
   "dictionary": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "targetJavaVersion": 17,
+  "preserveInputVersion": true,
   "computeFrames": true,
   "watermark": "",
   "aggressiveOverload": true,

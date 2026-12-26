@@ -36,6 +36,15 @@ public class ConfigLoader implements Loader {
                 .setDictionary(configObject.get("dictionary").getAsString())
                 .setWatermark(configObject.get("watermark").getAsString());
 
+        var target = configObject.get("targetJavaVersion");
+        var preserve = configObject.get("preserveInputVersion");
+        if (target != null && (!target.isJsonPrimitive() || !target.getAsJsonPrimitive().isNumber()
+                || !target.getAsString().matches("[0-9]{1,2}")))
+            throw new IllegalArgumentException("targetJavaVersion must be an integer");
+        if (preserve != null && (!preserve.isJsonPrimitive() || !preserve.getAsJsonPrimitive().isBoolean()))
+            throw new IllegalArgumentException("preserveInputVersion must be true or false");
+        context.configureVersions(target == null ? null : target.getAsInt(), preserve == null || preserve.getAsBoolean());
+
         if(configObject.has("aggressiveOverload"))
             context.setAggressiveOverload(configObject.get("aggressiveOverload").getAsBoolean());
 

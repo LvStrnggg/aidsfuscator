@@ -33,7 +33,7 @@ public class ArtifactImportProcessor implements IProcessor {
                 // if class, add new class
                 if(name.endsWith(".class")) {
                     var clazz = new JClass(ClassUtils.readClass(bytes));
-                    context.setVersion(Math.max(clazz.version(), context.version()));
+                    context.applyInputVersion(clazz);
 
                     // if excluded, add to excluded class list
                     if(Exclusions.GLOBAL.excluded(clazz)) {
@@ -53,6 +53,9 @@ public class ArtifactImportProcessor implements IProcessor {
                 // add resource
                 context.resourceHandler().add(name, bytes);
             }
+            if (context.version() != 0)
+                Logger.info("Generated helpers target Java %s (major %s), preserveInputVersion=%s",
+                        context.version() - 44, context.version(), context.preserveInputVersion());
         } catch (IOException e) {
             Logger.error("Error reading input JAR: %s", e);
             throw new RuntimeException(e);
