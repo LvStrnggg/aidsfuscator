@@ -14,7 +14,7 @@ public class FinishingProcessor implements IProcessor {
         try {
             new MappingExport(context).write();
             Logger.success("Finished exporting files...");
-        } catch (IOException ignored) {
+        } catch (IOException _) {
             Logger.error("There was an error exporting files");
         }
     }

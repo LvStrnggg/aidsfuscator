@@ -95,7 +95,7 @@ public class SeenClassMethodVisitor extends MethodVisitor {
         try {
             Arrays.stream(Type.getArgumentTypes(bootstrapMethodHandle.getDesc())).forEach(this::add);
             add(Type.getReturnType(bootstrapMethodHandle.getDesc()));
-        } catch (StringIndexOutOfBoundsException ignored) {}
+        } catch (StringIndexOutOfBoundsException _) {}
         addInternal(bootstrapMethodHandle.getOwner());
 
         for(var obj : bootstrapMethodArguments) {
@@ -105,7 +105,7 @@ public class SeenClassMethodVisitor extends MethodVisitor {
             try {
                 Arrays.stream(Type.getArgumentTypes(h.getDesc())).forEach(this::add);
                 add(Type.getReturnType(h.getDesc()));
-            } catch (StringIndexOutOfBoundsException ignored) {}
+            } catch (StringIndexOutOfBoundsException _) {}
             addInternal(h.getOwner());
         }
         super.visitInvokeDynamicInsn(name, descriptor, bootstrapMethodHandle, bootstrapMethodArguments);

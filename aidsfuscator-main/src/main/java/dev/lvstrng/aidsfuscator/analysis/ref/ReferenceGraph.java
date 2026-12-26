@@ -64,34 +64,34 @@ public class ReferenceGraph {
                             .filter(e -> e.isOfType(insn))
                             .forEach(e -> e.collect(context, this, clazz, method, insn)));
                 }
-            } catch (MissingMemberException ignored) {}
+            } catch (MissingMemberException _) {}
         }
 
         return this;
     }
 
     public Set<MethodReference> refs(JMethod method) {
-        return methodReferences.computeIfAbsent(method, ignored -> new HashSet<>());
+        return methodReferences.computeIfAbsent(method, _ -> new HashSet<>());
     }
 
     public Set<FieldReference> refs(JField field) {
-        return fieldReferences.computeIfAbsent(field, ignored -> new HashSet<>());
+        return fieldReferences.computeIfAbsent(field, _ -> new HashSet<>());
     }
 
     public Set<ClassReference> refs(JClass clazz) {
-        return classReferences.computeIfAbsent(clazz, ignored -> new HashSet<>());
+        return classReferences.computeIfAbsent(clazz, _ -> new HashSet<>());
     }
 
     public Set<MethodReference> methodRefsIn(JMethod method) {
-        return methodReferencesIn.computeIfAbsent(method, ignored -> new HashSet<>());
+        return methodReferencesIn.computeIfAbsent(method, _ -> new HashSet<>());
     }
 
     public Set<FieldReference> fieldRefsIn(JMethod method) {
-        return fieldReferencesIn.computeIfAbsent(method, ignored -> new HashSet<>());
+        return fieldReferencesIn.computeIfAbsent(method, _ -> new HashSet<>());
     }
 
     public Set<ClassReference> classRefsIn(JMethod method) {
-        return classReferencesIn.computeIfAbsent(method, ignored -> new HashSet<>());
+        return classReferencesIn.computeIfAbsent(method, _ -> new HashSet<>());
     }
 
     public void handleHandle(JClass callerClass, JMethod caller, AbstractInsnNode insn, Handle handle) {
@@ -103,18 +103,18 @@ public class ReferenceGraph {
     }
 
     public void add(FieldReference node) {
-        fieldReferences.computeIfAbsent(node.field(), ignored -> new HashSet<>()).add(node);
-        fieldReferencesIn.computeIfAbsent(node.caller(), ignored -> new HashSet<>()).add(node);
+        fieldReferences.computeIfAbsent(node.field(), _ -> new HashSet<>()).add(node);
+        fieldReferencesIn.computeIfAbsent(node.caller(), _ -> new HashSet<>()).add(node);
     }
 
     public void add(MethodReference node) {
-        methodReferences.computeIfAbsent(node.method(), ignored -> new HashSet<>()).add(node);
-        methodReferencesIn.computeIfAbsent(node.caller(), ignored -> new HashSet<>()).add(node);
+        methodReferences.computeIfAbsent(node.method(), _ -> new HashSet<>()).add(node);
+        methodReferencesIn.computeIfAbsent(node.caller(), _ -> new HashSet<>()).add(node);
     }
 
     public void add(ClassReference node) {
-        classReferences.computeIfAbsent(node.clazz(), ignored -> new HashSet<>()).add(node);
-        classReferencesIn.computeIfAbsent(node.caller(), ignored -> new HashSet<>()).add(node);
+        classReferences.computeIfAbsent(node.clazz(), _ -> new HashSet<>()).add(node);
+        classReferencesIn.computeIfAbsent(node.caller(), _ -> new HashSet<>()).add(node);
     }
 
     public void clear() {

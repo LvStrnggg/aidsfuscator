@@ -405,18 +405,18 @@ public class BasicHashIntegrityClass implements IHashIntegrityClass {
     public void add(JClass clazz, byte[] bytes) {
         classHashes.put(clazz, hash(bytes));
 
-        hashValues.computeIfAbsent(clazz, ignored -> random.nextInt());
-        parameterValues.computeIfAbsent(clazz, ignored -> random.nextInt());
+        hashValues.computeIfAbsent(clazz, _ -> random.nextInt());
+        parameterValues.computeIfAbsent(clazz, _ -> random.nextInt());
     }
 
     @Override
     public int classValue(JClass clazz) {
-        return hashValues.computeIfAbsent(clazz, ignored -> random.nextInt());
+        return hashValues.computeIfAbsent(clazz, _ -> random.nextInt());
     }
 
     @Override
     public int paramValue(JClass clazz) {
-        return parameterValues.computeIfAbsent(clazz, ignored -> random.nextInt());
+        return parameterValues.computeIfAbsent(clazz, _ -> random.nextInt());
     }
 
     @Override

@@ -29,7 +29,7 @@ public class IntegerReuseOptimizationPass implements IOptimizationPass {
 
         var grouped = new HashMap<Integer, List<LdcInsnNode>>();
         for(var ldc : ldcInts) {
-            grouped.computeIfAbsent((Integer) ldc.cst, ignored -> new ArrayList<>()).add(ldc);
+            grouped.computeIfAbsent((Integer) ldc.cst, _ -> new ArrayList<>()).add(ldc);
         }
 
         for(var entry : grouped.entrySet()) {

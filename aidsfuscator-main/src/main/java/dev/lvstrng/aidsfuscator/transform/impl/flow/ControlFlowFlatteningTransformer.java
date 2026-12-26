@@ -135,7 +135,7 @@ public class ControlFlowFlatteningTransformer extends Transformer {
             if(block.start() == null)
                 continue;
 
-            map.computeIfAbsent(FrameString.generate(block.start()), ignored -> new ArrayList<>()).add(block);
+            map.computeIfAbsent(FrameString.generate(block.start()), _ -> new ArrayList<>()).add(block);
         }
 
         return new ArrayList<>(map.values());

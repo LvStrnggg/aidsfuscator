@@ -46,7 +46,7 @@ public class CryptUtils {
             var gen = KeyGenerator.getInstance("AES");
             gen.init(256, new SecureRandom());
             return gen.generateKey();
-        } catch (NoSuchAlgorithmException ignored) {
+        } catch (NoSuchAlgorithmException _) {
             throw new RuntimeException("No such algorithm");
         }
     }

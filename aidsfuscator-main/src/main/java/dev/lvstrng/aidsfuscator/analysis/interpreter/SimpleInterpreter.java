@@ -73,19 +73,19 @@ public class SimpleInterpreter extends Interpreter<SimpleValue> implements Opcod
             case LDC:
                 var value = ((LdcInsnNode) insn).cst;
                 switch (value) {
-                    case Integer ignored -> {
+                    case Integer _ -> {
                         return SimpleValue.INT_VALUE;
                     }
-                    case Float ignored -> {
+                    case Float _ -> {
                         return SimpleValue.FLOAT_VALUE;
                     }
-                    case Long ignored -> {
+                    case Long _ -> {
                         return SimpleValue.LONG_VALUE;
                     }
-                    case Double ignored -> {
+                    case Double _ -> {
                         return SimpleValue.DOUBLE_VALUE;
                     }
-                    case String ignored -> {
+                    case String _ -> {
                         return newValue(Type.getObjectType("java/lang/String"));
                     }
                     case Type type -> {
@@ -99,7 +99,7 @@ public class SimpleInterpreter extends Interpreter<SimpleValue> implements Opcod
                             throw new AnalyzerException(insn, "Illegal LDC value " + value);
                         }
                     }
-                    case Handle ignored -> {
+                    case Handle _ -> {
                         return newValue(Type.getObjectType("java/lang/invoke/MethodHandle"));
                     }
                     case ConstantDynamic condy -> {
